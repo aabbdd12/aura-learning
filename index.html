@@ -15,6 +15,8 @@
   .track { width:220px; height:8px; border-radius:4px; background:rgba(255,255,255,.25); margin:6px 0 10px auto; } .track i { display:block; height:8px; border-radius:4px; background:#fff; }
   header button { font:inherit; font-size:14px; color:#fff; background:transparent; border:1px solid rgba(255,255,255,.5); border-radius:7px; padding:4px 12px; cursor:pointer; }
   header button.on { background:#fff; color:var(--navy); }
+  header a.home { display:flex; } header a.site { display:inline-block; margin-top:6px; color:#fff; font-size:14px; text-decoration:none; opacity:.85; }
+  header a.site:hover { opacity:1; text-decoration:underline; }
   main { max-width:1080px; margin:0 auto; padding:20px 16px 40px; columns:2 460px; column-gap:22px; }
   section { break-inside:avoid; background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px 18px 10px; margin:0 0 20px; }
   h2 { color:var(--navy); font-size:19px; font-weight:600; margin:0 0 8px; display:flex; gap:10px; align-items:baseline; }
@@ -35,8 +37,9 @@
 </head>
 <body class="fr">
 <header><div class="in">
-  <svg width="76" height="76" viewBox="0 0 200 200" role="img" aria-label="AURA"><rect width="200" height="200" rx="44" fill="rgba(255,255,255,.14)"/><path d="M48 160 L100 40 L152 160" stroke="#fff" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="76" y="124" width="10" height="16" fill="#dbe2ef"/><rect x="95" y="113" width="10" height="27" fill="#dbe2ef"/><rect x="114" y="102" width="10" height="38" fill="#dbe2ef"/></svg>
-  <div><h1>AURA Learning</h1><p><span class="fr">Apprendre AURA, une question à la fois</span><span class="en">Learning AURA, one question at a time</span></p></div>
+  <a class="home" href="https://aabbdd12.github.io/aura/" title="AURA's website"><svg width="76" height="76" viewBox="0 0 200 200" role="img" aria-label="AURA"><rect width="200" height="200" rx="44" fill="rgba(255,255,255,.14)"/><path d="M48 160 L100 40 L152 160" stroke="#fff" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="76" y="124" width="10" height="16" fill="#dbe2ef"/><rect x="95" y="113" width="10" height="27" fill="#dbe2ef"/><rect x="114" y="102" width="10" height="38" fill="#dbe2ef"/></svg></a>
+  <div><h1>AURA Learning</h1><p><span class="fr">Apprendre AURA, une question à la fois</span><span class="en">Learning AURA, one question at a time</span></p>
+    <a class="site" href="https://aabbdd12.github.io/aura/"><span class="en">&larr; AURA's website</span><span class="fr">&larr; Le site d'AURA</span></a></div>
   <div class="r"><span class="fr">62 séances prêtes sur 62</span><span class="en">62 sessions ready out of 62</span><div class="track"><i style="width:100%"></i></div>
   <button data-l="en">English</button> <button data-l="fr">Français</button></div>
 </div></header>
