@@ -1,0 +1,6 @@
+hid ; name ; income
+1 ; Karim ; 100,1
+2 ; Romarin ; 50,3
+3 ; Nadan ; .
+4 ; Samia ; refused
+5 ; Lise ; 75

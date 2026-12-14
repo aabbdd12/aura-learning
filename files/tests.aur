@@ -1,0 +1,30 @@
+* 13.3: tests and predictions
+clear all
+sysuse bkf98I, clear
+
+* test one coefficient, then several
+regress exppc size i.zone i.gse
+test size
+test size = -10000
+testparm i.gse
+
+* a combination of coefficients
+lincom 5.gse - 6.gse
+regress exppc c.size##i.zone
+lincom size + 2.zone#c.size
+
+* predictions
+regress exppc size i.zone
+predict yhat
+predict e, residuals
+predict s, stdp
+summarize yhat exppc e s
+lincom _cons + 5*size
+
+* margins
+margins zone
+margins, at(size=(1 5 10))
+regress exppc c.size##i.zone
+margins zone, dydx(size)
+margins zone, at(size=(1(1)12))
+marginsplot

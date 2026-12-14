@@ -1,0 +1,35 @@
+* 13.2: categories and interactions
+clear all
+sysuse bkf98I, clear
+
+* two groups: the means, then the regression
+tabstat exppc size, by(zone)
+regress exppc i.zone
+
+* the same with a 0/1 variable, and another base
+generate urban = zone == 2
+regress exppc urban
+regress exppc ib2.zone, baselevels
+
+* seven groups, and a trap
+regress exppc i.gse
+regress exppc gse
+
+* a slope and two groups: parallel lines
+regress exppc size i.zone
+generate fit = _b[_cons] + _b[size]*size + _b[2.zone]*(zone == 2)
+label variable fit "Line of the regression"
+twoway (line fit size if zone == 1, sort) (line fit size if zone == 2, sort)
+
+* a slope in each group: the interaction
+regress exppc c.size##i.zone
+display _b[size] + _b[2.zone#c.size]
+twoway (lfit exppc size if zone == 1) (lfit exppc size if zone == 2)
+
+* two categories crossed
+regress exppc i.zone##i.sex
+
+* a variable times itself
+generate lexp = ln(exppc)
+regress lexp c.size##c.size
+display -_b[size]/(2*_b[c.size#c.size])

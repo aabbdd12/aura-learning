@@ -1,0 +1,15 @@
+* 13.4, the complete script: the survey design, and persons
+clear all
+sysuse bkf98I, clear
+generate lexp = ln(exppc)
+
+* the same checks, on the survey design
+svy: regress lexp size i.zone, units(size)
+rvfplot
+avplot size
+estat ovtest
+svy: regress lexp c.size##c.size i.zone, units(size)
+estat ovtest
+lvr2plot
+vif
+* no estat hettest after svy: the design's standard errors allow for the spread

@@ -1,0 +1,23 @@
+* 13.4: checking a regression
+clear all
+sysuse bkf98I, clear
+
+* the residuals and their spread
+regress exppc size i.zone
+rvfplot
+estat hettest
+regress exppc size i.zone, vce(robust)
+
+* in logarithms
+generate lexp = ln(exppc)
+regress lexp size i.zone
+rvfplot
+estat hettest
+avplot size
+
+* the form, influence, variables that move together
+estat ovtest
+regress lexp c.size##c.size i.zone
+estat ovtest
+lvr2plot
+vif

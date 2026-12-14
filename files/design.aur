@@ -1,0 +1,85 @@
+* 11.3: why the design matters
+do makepop
+quietly summarize lexp
+scalar theta = r(mean)
+tabulate strata zone
+
+* the share of the gaps: zones, then strata
+egen mz = mean(lexp), by(zone)
+quietly correlate lexp mz
+display r(rho)^2
+egen ms = mean(lexp), by(strata)
+quietly correlate lexp ms
+display r(rho)^2
+
+* 500 households at random, 1 000 times
+simulate m=r(mean), reps(1000) seed(1) ///
+    wsn(srs): {
+    sample 500, count
+    summarize lexp
+}
+summarize m
+
+* 500 households, each stratum its share
+workspace use data1
+simulate m=r(mean), reps(1000) seed(1) ///
+    wsn(str): {
+    sample 25 if zone == 1, count by(strata)
+    sample 75 if zone == 2, count by(strata)
+    summarize lexp
+}
+summarize m
+
+* the share of the gaps: PSUs
+workspace use data1
+egen mpsu = mean(lexp), by(psu)
+quietly correlate lexp mpsu
+display r(rho)^2
+
+* 25 PSUs, 20 households in each, 500 times
+simulate m=r(mean), reps(500) seed(1) ///
+    wsn(clus): {
+    sample 25, count cluster(psu)
+    sample 20, count by(psu)
+    summarize lexp
+}
+summarize m
+
+* the survey's draw, with its weights
+workspace use data1
+set seed 2026
+preserve
+sample 3 if zone == 2, count by(strata) ///
+    cluster(psu) generate(wu)
+sample 2 if zone == 1, count by(strata) ///
+    cluster(psu) generate(wr)
+sample 20, count by(psu) generate(w2)
+generate w = wu*wr*w2
+tabstat w, by(zone)
+
+* declare the design, estimate, design effect
+svyset psu [pw=w], strata(strata)
+svydes
+svy: mean lexp
+scalar sesvy = _se[lexp]
+ci means lexp [aw=w]
+display (sesvy/r(se))^2
+restore
+
+* the survey's design, 500 times
+simulate m=_b[lexp] se=_se[lexp] mu=r(mean), ///
+    reps(500) seed(1) wsn(real): {
+    sample 3 if zone == 2, count by(strata) ///
+        cluster(psu) generate(wu)
+    sample 2 if zone == 1, count by(strata) ///
+        cluster(psu) generate(wr)
+    sample 20, count by(psu) generate(w2)
+    generate w = wu*wr*w2
+    summarize lexp
+    svyset psu [pw=w], strata(strata)
+    svy: mean lexp
+}
+summarize m se mu
+generate cover = abs(m - theta) <= ///
+    invttail(15, 0.025)*se
+summarize cover

@@ -1,0 +1,32 @@
+* 11.4: declaring the design
+sysuse bkf98I, clear
+svyset
+describe strata psu weight
+svydes
+
+* without a design
+svyset, clear
+* svy: mean exppc is refused here: r(119)
+
+* declare the design: the PSU, the weight, the strata
+svyset psu [pw=weight], strata(strata)
+svy: mean exppc
+
+* what each part changes
+svyset [pw=weight]
+svy: mean exppc
+svyset psu [pw=weight]
+svy: mean exppc
+svyset psu [pw=weight], strata(strata)
+svy: mean exppc
+
+* keep the design
+save bk, replace
+export bk.dta, replace
+
+* a stratum with a single PSU
+quietly summarize psu if strata == 3
+scalar first = r(min)
+drop if strata == 3 & psu != first
+svydes
+svy: mean exppc

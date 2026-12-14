@@ -1,0 +1,17 @@
+* A country of 120,000 households
+clear
+set seed 2026
+set obs 120
+generate psu = _n
+generate zone = 1 + (psu > 30)
+label define zl 1 "Rural" 2 "Urban"
+label values zone zl
+generate strata = ceil(psu/6)
+replace strata = 5 + ceil((psu-30)/18) if zone == 2
+generate upsu = rnormal(0, 0.3)
+expand 1000
+generate hid = _n
+generate size = 1 + rpoisson(4)
+generate lexp = 10.8 + 0.5*(zone == 2) + upsu ///
+    - 0.05*size + rnormal(0, 0.6)
+drop upsu

@@ -1,0 +1,58 @@
+* 12.3: compute with matrices
+clear all
+
+* operations on two small matrices
+matrix A = (1, 2 \ 3, 4)
+matrix B = (0, 1 \ 1, 0)
+matrix S = A + B
+matrix K = 2*A
+matrix P = A*B
+matrix list P
+matrix E = A:*B
+matrix list E
+
+* the inverse: A times its inverse is the identity
+matrix Ai = inv(A)
+matrix list Ai
+matrix Z = A*Ai
+matrix list Z
+display det(A)
+
+* the results of commands are matrices
+sysuse bkf98I, clear
+quietly summarize size exppc
+matrix list r(stats)
+quietly svy: mean exppc, over(zone)
+matrix m = e(b)
+matrix Vm = e(V)
+matrix list m
+matrix list Vm
+
+* the difference urban - rural, and its standard error
+matrix R = (-1, 1)
+matrix d = R*m'
+matrix v = R*Vm*R'
+display d[1,1]
+display sqrt(v[1,1])
+lincom _b[exppc@2.zone] - _b[exppc@1.zone]
+
+* least squares by hand: exppc and the size of the household
+matrix X = data(size) , J(_N, 1, 1)
+matrix colnames X = size _cons
+matrix y = data(exppc)
+matrix b = invsym(X'*X)*X'*y
+matrix list b
+
+* the standard errors, in a block of matrix lines
+matrix:
+    u = y - X*b
+    s2 = u'*u / (rowsof(X) - colsof(X))
+    V = s2[1,1] * invsym(X'*X)
+    se = vecdiag(V):^0.5
+    list se
+end matrix
+
+* a missing value: inv() refuses
+use village.csv, clear
+matrix Xv = data(size)
+capture noisily matrix Q = inv(Xv'*Xv)

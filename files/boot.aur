@@ -1,0 +1,33 @@
+* 11.6: the bootstrap
+sysuse bkf98I, clear
+svy: mean exppc
+
+* without the design: households drawn again
+bootstrap m=r(mean), reps(200) seed(1): summarize exppc [aw=weight]
+
+* one draw that follows the design
+set seed 1
+preserve
+bsample, svy weight(bw)
+egen tag = tag(strata psu)
+tabulate bw if tag
+restore
+
+* with the design: PSUs drawn again in each stratum
+bootstrap, svy reps(200) seed(1): svy: mean exppc
+
+* without a formula: the median
+bootstrap p50=r(p50), svy reps(200) seed(1) percentile wsn(medians): summarize exppc [aw=weight], detail
+histogram p50
+workspace use bkf98I
+
+* a formula hard to write: the Gini index of persons
+ineq exppc, index(gini) hsize(size)
+bootstrap, svy reps(200) seed(1): ineq exppc, index(gini) hsize(size)
+
+* a ratio of two percentiles
+bootstrap ratio=r(p90)/r(p10), svy reps(200) seed(1): summarize exppc [aw=weight], detail
+
+* two groups
+bootstrap, svy reps(200) seed(1): svy: mean exppc, over(sex)
+lincom _b[exppc@2.sex] - _b[exppc@1.sex]

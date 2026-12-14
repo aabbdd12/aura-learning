@@ -1,0 +1,8 @@
+* lines.aur: the share of persons below three poverty lines
+sysuse bkf98I, clear
+forvalues z = 50000(25000)100000 {
+    capture drop poor
+    generate byte poor = exppc < `z'
+    quietly summarize poor [aw=weight*size]
+    display "line `z': " %4.1f 100*r(mean) " % of persons"
+}

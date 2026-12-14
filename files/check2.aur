@@ -1,0 +1,4 @@
+* A rule that does not hold
+use bkf98I, clear
+assert exppc > 10000
+summarize exppc

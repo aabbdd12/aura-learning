@@ -1,0 +1,26 @@
+* 11.5: a rare group, 300 surveys of the country of 11.3
+do makepop
+generate big = size >= 9
+generate one = 1
+quietly summarize big
+scalar T = r(sum)
+display T
+
+* each survey: the design of 11.3, then the two ways
+simulate t=_b[one] sub=scalar(sub) kept=_se[one], reps(300) seed(1): {
+    sample 3 if zone == 2, count by(strata) cluster(psu) generate(wu)
+    sample 2 if zone == 1, count by(strata) cluster(psu) generate(wr)
+    sample 20, count by(psu) generate(w2)
+    generate w = wu*wr*w2
+    svyset psu [pw=w], strata(strata)
+    svy: total one if big == 1
+    scalar sub = _se[one]
+    keep if big == 1
+    svy: total one
+}
+summarize t sub kept
+
+* how often the interval holds the true number
+generate insub = abs(t - T) < 2*sub
+generate inkept = abs(t - T) < 2*kept
+summarize insub inkept

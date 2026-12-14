@@ -1,0 +1,72 @@
+* 12.2: handle a matrix
+clear all
+
+* the matrix of 12.1, with its names
+matrix A = (1, 2, 3 \ 4, 5, 6)
+matrix rownames A = north south
+matrix colnames A = rice maize "pearl millet"
+
+* one element: by its numbers, or by its names
+display A[2,1]
+display A["south", "rice"]
+scalar s = A[2,3]
+
+* a row, a column, a block
+matrix S = A["south", .]
+matrix list S
+matrix C = A[., 3]
+matrix list C
+matrix B = A[., 1/2]
+matrix list B
+
+* the transpose: the rows become the columns
+matrix T = A'
+matrix list T
+
+* join: , side by side, \ below
+matrix W = A , (10 \ 20)
+matrix list W
+matrix H = A \ (7, 8, 9)
+matrix list H
+
+* its size and its names
+display rowsof(A)
+display colsof(A)
+display "`: rownames A'"
+display colnumb(A, "maize")
+
+* results kept in a matrix: one row per area
+use village.csv, clear
+matrix R = J(2, 3, .)
+matrix rownames R = urban rural
+matrix colnames R = households size income
+forvalues a = 0/1 {
+    quietly count if area == `a'
+    matrix R[`a' + 1, 1] = r(N)
+    quietly summarize size if area == `a'
+    matrix R[`a' + 1, 2] = r(mean)
+    quietly summarize income if area == `a'
+    matrix R[`a' + 1, 3] = r(mean)
+}
+matrix list R, format(%9.1f)
+display R["rural", "income"]
+
+* or row after row: nullmat() starts the matrix
+forvalues a = 0/1 {
+    quietly summarize income if area == `a'
+    matrix G = nullmat(G) \ (`a', r(mean))
+}
+matrix colnames G = area income
+matrix list G
+
+* keep the session tidy
+matrix dir
+matrix rename R results
+matrix drop S C B T W H G
+matrix dir
+
+* text and numbers together: an omatrix
+omatrix O = data(head size income)
+omatrix list O
+matrix M = O[., 2/3]
+matrix list M

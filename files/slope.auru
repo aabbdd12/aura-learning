@@ -1,0 +1,20 @@
+"""slope -- the slope of y on x, by least squares"""
+import statsmodels.api as sm
+
+
+@command("slope", "rclass")
+def run(session, parsed):
+    two = varlist(min=2, max=2, numeric=True)
+    a = args(parsed, session, varlist=two)
+    y, x = a.varlist
+    df = a.df[[y, x]].dropna()
+    fit = sm.OLS(df[y], sm.add_constant(df[x])).fit()
+    b, se = fit.params[x], fit.bse[x]
+    t = build_coefficient_table([(x, b, se)], depvar=y,
+                                df=fit.df_resid)
+    return result(t, b=b, se=se, N=len(df))
+
+test:
+    use village.csv, clear
+    slope income size
+end test

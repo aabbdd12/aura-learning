@@ -1,0 +1,41 @@
+* 12.1: build a matrix
+clear all
+
+* write it: a comma between the numbers, \ between the rows
+matrix A = (1, 2, 3 \ 4, 5, 6)
+matrix list A
+
+* names for the rows and for the columns
+matrix rownames A = north south
+matrix colnames A = rice maize "pearl millet"
+matrix list A
+
+* a new matrix, filled in the Matrix Editor: each change is a command
+matrix edit P, rows(3) cols(2)
+matrix P[1,1] = 350
+matrix P[1,2] = 10
+matrix P[2,1] = 200
+matrix P[2,2] = 15
+matrix P[3,1] = 250
+matrix P[3,2] = 8
+matrix colnames P = price qty
+matrix rownames P = rice maize "pearl millet"
+matrix list P
+
+* from the variables
+use village.csv, clear
+matrix X = data(size income)
+matrix list X
+mkmat size income, matrix(V) rownames(hid) nomissing
+matrix list V
+
+* a large matrix
+sysuse bkf98I, clear
+matrix B = data(size exppc)
+matrix dir
+matrix browse B
+
+* back to the variables
+clear
+svmat P, names(col)
+list

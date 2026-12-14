@@ -1,0 +1,32 @@
+* 13.5 Tables for a paper: several models side by side
+sysuse bkf98I, clear
+
+* keep three models
+eststo clear
+eststo m1: regress exppc size
+eststo m2: regress exppc size i.zone
+eststo m3: regress exppc c.size##i.zone
+
+* the table
+esttab
+esttab, se r2
+
+* names a reader understands
+esttab, se r2 label mtitles("Size" "Zone" "Interaction")
+
+* choose what is shown
+esttab, se r2 label keep(size 2.zone)
+esttab, se r2 label star(* 0.10 ** 0.05 *** 0.01)
+esttab, se r2 label title("Expenditure per person and household size") addnotes("Source: Burkina Faso, household survey, 1998.")
+
+* files for a paper
+esttab using results.rtf, se r2 label replace
+esttab using results.tex, se r2 label replace
+esttab using results.csv, se r2 label replace
+
+* a quick look, without stars
+estimates table m1 m2 m3, se
+
+* the descriptive table
+tabstat exppc size, by(zone sex) statistics(mean sd n prop)
+tabstat exppc size, by(zone sex) statistics(mean sd n prop) export("desc.rtf", replace)

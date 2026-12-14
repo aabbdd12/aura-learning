@@ -1,0 +1,24 @@
+* 13.3, the complete script: the survey design, and persons
+clear all
+sysuse bkf98I, clear
+
+* tests
+svy: regress exppc size i.zone i.gse, units(size)
+test size
+test size = -10000
+testparm i.gse
+lincom 5.gse - 6.gse
+
+* predictions
+svy: regress exppc size i.zone, units(size)
+predict yhat
+predict s, stdp
+lincom _cons + 5*size
+
+* margins
+margins zone
+margins, at(size=(1 5 10))
+svy: regress exppc c.size##i.zone, units(size)
+margins zone, dydx(size)
+margins zone, at(size=(1(1)12))
+marginsplot

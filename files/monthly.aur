@@ -1,0 +1,6 @@
+* monthly.aur: the values of a month, one line for each variable
+sysuse ex_foreach, clear
+replace income = income/12
+replace exp_school = exp_school/12
+replace exp_housing = exp_housing/12
+replace exp_food = exp_food/12

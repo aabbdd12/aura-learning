@@ -1,0 +1,10 @@
+* The results of the report
+capture log close
+log using report, replace
+use bkf98I, clear
+summarize exppc size
+eststo clear
+eststo: regress exppc size
+eststo: regress exppc size i.zone
+esttab, label
+log close

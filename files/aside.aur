@@ -1,0 +1,7 @@
+* Village: the income per person
+use village.csv, clear
+/* not today
+summarize income
+tabulate area     // by area
+*/
+summarize size

@@ -1,0 +1,7 @@
+* means.aur: the mean size of the households, kept in a local and in a global
+use village.csv, clear
+quietly summarize size
+local ms = r(mean)
+global gs = r(mean)
+display "local ms: " `ms'
+display "global gs: " $gs

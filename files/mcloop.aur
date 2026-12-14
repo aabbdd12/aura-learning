@@ -1,0 +1,12 @@
+* A Monte-Carlo by a loop: 500 samples of 200 households
+do makepop
+set seed 1
+generate m = .
+forvalues k = 1/500 {
+    preserve
+    quietly sample 200, count
+    quietly summarize lexp
+    restore
+    quietly replace m = r(mean) in `k'
+}
+summarize m

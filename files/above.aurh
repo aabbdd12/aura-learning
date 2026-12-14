@@ -1,0 +1,23 @@
+# above — observations above the mean
+
+##description
+{cmd:above} counts the observations of a numeric
+variable that are above its mean. With {cmd:if},
+{cmd:in} or a {cmd:by} prefix, the mean and the
+count are those of the observations chosen.
+
+##syntax
+{cmd:above} {it:varname} [{cmd:if}] [{cmd:in}]
+
+##examples
+. above income
+. above income if area == 1
+
+##exampledata
+use "https://aabbdd12.github.io/aura-learning/data/village.csv", clear
+
+##stored_results
+{res:r(above)}   the number above the mean
+
+##author
+Written in lesson 9.3 of AURA Learning

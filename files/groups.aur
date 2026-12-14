@@ -1,0 +1,45 @@
+* 11.5: estimates and groups
+sysuse bkf98I, clear
+generate one = 1
+
+* one estimate per group
+svy: mean exppc, over(sex)
+
+* one group: if, or subpop()
+svy: mean exppc if sex == 2
+svy, subpop(sex == 2): mean exppc
+svy: total one if sex == 2
+
+* what if the others are deleted: the men
+preserve
+keep if sex == 1
+svy: mean exppc
+restore
+
+* then the women
+preserve
+keep if sex == 2
+svydes
+svy: mean exppc
+svy: total one
+restore
+
+* a group the design may fix: the rural households
+svy: total one if zone == 1
+preserve
+keep if zone == 1
+svy: total one
+restore
+egen sz = group(strata zone)
+svyset psu [pw=weight], strata(sz)
+svy: total one if zone == 1
+svyset psu [pw=weight], strata(strata)
+
+* compare two groups
+svy: mean exppc, over(sex) coeflegend
+lincom _b[exppc@2.sex] - _b[exppc@1.sex]
+test _b[exppc@2.sex] = _b[exppc@1.sex]
+
+* shares and numbers by group
+svy: proportion sex, over(zone)
+svy: total one, over(zone)

@@ -1,0 +1,5 @@
+* copied.aur: the mean read in the table, typed by hand
+use village.csv, clear
+summarize income
+generate dev = income - 158.57
+count if income > 158.57

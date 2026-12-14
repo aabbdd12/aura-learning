@@ -1,0 +1,6 @@
+* Checking the survey before any calculation
+use bkf98I, clear
+assert exppc > 0
+assert inrange(size, 1, 40)
+assert abs(totexp - exppc * size) < 3
+display "The file is as expected"

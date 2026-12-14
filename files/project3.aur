@@ -1,0 +1,48 @@
+* Project 3: did poverty change in Burkina Faso between 1994 and 1998?
+* A short report: the data, a figure, the numbers, a table, in one script.
+log using report.hlog, replace
+
+* 1. The poverty line, and the 1998 survey in francs of 1994
+sysuse bkf98I, clear
+global z = round(80000*exppcz[1]/exppc[1])
+display $z
+generate exp94 = exppcz
+generate poor = exp94 < $z
+generate year = 1998
+
+* 2. The 1994 survey
+sysuse bkf94I, clear
+generate exp94 = exppc
+generate poor = exp94 < $z
+generate year = 1994
+
+* 3. One dataset for the two years, and its design
+append using bkf98I, keep(year exp94 poor weight size psu strata zone) wsn(burkina, replace)
+tabulate year
+generate stratum = 100*year + strata
+generate cluster = 1000*year + psu
+svyset cluster [pw=weight], strata(stratum)
+svydes
+
+* 4. The figure
+label variable exp94 "Expenditure per person (francs of 1994)"
+cdfplot exp94 [aw=weight*size], by(year) xline($z) xrange(0 200000) ytitle("Share of persons below")
+graph export poverty.png, replace
+
+* 5. The numbers
+svy: mean poor, over(year) units(size)
+lincom _b[poor@1998.year] - _b[poor@1994.year]
+svy: mean exp94, over(year) units(size)
+
+* 6. The table
+svy: tabstat poor exp94, by(year zone) statistics(mean semean) units(size)
+eststo clear
+eststo m1: svy: regress poor i.year, units(size)
+eststo m2: svy: regress poor i.year i.zone, units(size)
+esttab m1 m2 using report.rtf, se label mtitles("Change" "Within zones") replace
+
+* 7. The same difference without the append: each survey with its own design
+distset bkf94I bkf98I
+dimean poor poor, hsize1(size) hsize2(size)
+dimean exp94 exp94, hsize1(size) hsize2(size)
+log close

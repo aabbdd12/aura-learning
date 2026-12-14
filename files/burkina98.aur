@@ -1,0 +1,35 @@
+* Who are the households of Burkina in 1998?
+* Project 1: chapter 5 in one script.
+log using burkina98, replace
+sysuse bkf98I, clear
+
+* 1. Can I trust this file?
+describe
+codebook strata zone sex size exppc pline, compact
+duplicates report
+label variable pline "Poverty line"
+
+* 2. How many households, and how many people?
+count
+generate people = weight*size
+tabstat weight people, stats(sum)
+
+* 3. Where do they live?
+tabulate zone [aw=weight*size]
+tabulate zone sex [aw=weight*size], row
+
+* 4. How much do they spend?
+summarize exppc [aw=weight*size], detail
+tabstat exppc [aw=weight*size], by(gse) stats(mean median)
+
+* 5. A figure for the report
+graph hbar (mean) exppc [aw=weight*size], over(gse, sort(1) descending) blabel(bar)
+graph export burkina98_gse.png, replace
+
+* 6. Town and country: a gap, or chance?
+svy: mean exppc, over(zone)
+
+* 7. How many are poor?
+generate poor = exppc < pline
+summarize poor [aw=weight*size]
+log close

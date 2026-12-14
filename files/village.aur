@@ -1,0 +1,6 @@
+* Village: the income per person
+use village.csv, clear
+generate percap = income / size   // per person
+summarize percap
+list head income size percap if percap > 30 ///
+    & size > 2

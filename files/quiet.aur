@@ -1,0 +1,4 @@
+* The rich and the others
+use village.csv, clear
+quietly generate rich = income > 150
+tabulate rich

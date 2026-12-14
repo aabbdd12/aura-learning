@@ -1,0 +1,20 @@
+* 13.5, the complete script: the survey design, and persons
+clear all
+sysuse bkf98I, clear
+
+* keep three models
+eststo clear
+eststo m1: svy: regress exppc size, units(size)
+eststo m2: svy: regress exppc size i.zone, units(size)
+eststo m3: svy: regress exppc c.size##i.zone, units(size)
+
+* the table
+esttab, se r2 label mtitles("Size" "Zone" "Interaction")
+
+* files for a paper
+esttab using results.rtf, se r2 label replace
+esttab using results.tex, se r2 label replace
+
+* the descriptive table, with the standard errors of the design
+svy: tabstat exppc size, by(zone sex) statistics(mean semean prop seprop) units(size)
+svy: tabstat exppc size, by(zone sex) statistics(mean semean prop seprop) units(size) export("desc.rtf", replace)

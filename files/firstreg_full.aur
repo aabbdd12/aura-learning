@@ -1,0 +1,16 @@
+* 13.1, the complete script: the survey design, and persons
+clear all
+sysuse bkf98I, clear
+svydes
+
+* the regression over persons, with the design of the survey
+svy: regress exppc size, units(size)
+
+* in logarithms
+generate lexp = ln(exppc)
+label variable lexp "Log of expenditure per person"
+svy: regress lexp size, units(size)
+display 100*(exp(_b[size]) - 1)
+
+* the towns alone: a subpopulation, the whole design kept
+svy, subpop(zone == 2): regress exppc size, units(size)

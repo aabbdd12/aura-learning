@@ -1,0 +1,45 @@
+* From the raw file to the table: how many lines?
+* Project 2: a survey made ready, chapters 4 to 8 in one script.
+log using prepare, replace
+
+* 1. The persons: one row per household
+use members.csv, clear
+collapse (count) persons=pid (sum) earns, by(hid)
+save persons, replace
+
+* 2. The raw file of the visits: copies, and visits again
+import delimited messy.csv, clear
+duplicates drop
+bysort id (visit): keep if _n == _N
+isid id
+
+* 3. Numbers and words
+destring paid, replace ignore(",")
+generate byte rural = strproper(area) == "Rural"
+keep id paid rural
+rename (id rural) (hid area)
+save visits, replace
+
+* 4. The village, completed by the visits
+use village.csv, clear
+merge 1:1 hid using visits, update
+assert _merge >= 3
+drop _merge
+
+* 5. The price of each area, and the persons of each household
+merge m:1 area using prices.csv, nogenerate
+generate quantity = paid / price
+merge 1:1 hid using persons, keep(master match) nogenerate
+assert income == earns if !missing(income, earns)
+
+* 6. Labels, and the file kept
+label define areal 0 "Urban" 1 "Rural"
+label values area areal
+label variable paid "Amount paid at the last visit"
+label variable quantity "Quantity bought: paid / price"
+label variable persons "Persons listed in members"
+save village_ready, replace
+
+* 7. The table
+tabstat income paid quantity persons, by(area) statistics(n mean)
+log close

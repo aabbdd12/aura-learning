@@ -1,0 +1,28 @@
+* 13.6: the regression and the survey design
+sysuse bkf98I, clear
+svyset
+
+* the same regression, four ways
+regress exppc size i.zone
+regress exppc size i.zone [pw=weight]
+svy: regress exppc size i.zone
+svy: regress exppc size i.zone, units(size)
+
+* what the design costs
+svy: regress exppc size i.zone
+estat effects
+
+* the rural households alone
+svy, subpop(zone == 1): regress exppc size, units(size)
+
+* each group against the population
+svy: regress exppc size i.gse, units(size)
+testparm i.gse
+contrast gw.gse
+margins gse
+
+* the table
+eststo clear
+eststo hh: svy: regress exppc size i.zone
+eststo pers: svy: regress exppc size i.zone, units(size)
+esttab hh pers, se r2 label mtitles("Households" "Persons")

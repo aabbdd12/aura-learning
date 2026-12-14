@@ -1,0 +1,5 @@
+* Village: the income per person
+use village.csv, clear
+generate percap = income / size
+sumarize percap
+list head percap

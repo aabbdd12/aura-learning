@@ -1,0 +1,22 @@
+* 13.2, the complete script: the survey design, and persons
+clear all
+sysuse bkf98I, clear
+
+* two groups: the means, then the regression
+svy: mean exppc, over(zone) units(size)
+svy: regress exppc i.zone, units(size)
+svy: regress exppc ib2.zone, units(size) baselevels
+
+* seven groups
+svy: regress exppc i.gse, units(size)
+
+* a slope, two groups, then a slope in each group
+svy: regress exppc size i.zone, units(size)
+svy: regress exppc c.size##i.zone, units(size)
+lincom size + 2.zone#c.size
+
+* two categories crossed, then a square
+svy: regress exppc i.zone##i.sex, units(size)
+generate lexp = ln(exppc)
+svy: regress lexp c.size##c.size, units(size)
+display -_b[size]/(2*_b[c.size#c.size])
